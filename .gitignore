@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build output
+dist/
+dist-ssr/
+.netlify/
+coverage/
+
+# Local environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Local database fallback and scratch files
+.data/
+*.local
+*.log
+npm-debug.log*
+.netlify/state.json
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

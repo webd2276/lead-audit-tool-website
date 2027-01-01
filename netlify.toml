@@ -1,0 +1,209 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+
+# ── API routes → Netlify Functions ─────────────────────────────────────────────
+[[redirects]]
+  from = "/api/auth/login"
+  to = "/.netlify/functions/auth-login"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/logout"
+  to = "/.netlify/functions/auth-logout"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/session"
+  to = "/.netlify/functions/auth-session"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/config"
+  to = "/.netlify/functions/auth-config"
+  status = 200
+
+[[redirects]]
+  from = "/api/leads/bulk"
+  to = "/.netlify/functions/leads?bulk=1"
+  status = 200
+
+[[redirects]]
+  from = "/api/leads/import"
+  to = "/.netlify/functions/leads-import"
+  status = 200
+
+[[redirects]]
+  from = "/api/leads/export"
+  to = "/.netlify/functions/leads-export"
+  status = 200
+
+[[redirects]]
+  from = "/api/leads/:id"
+  to = "/.netlify/functions/leads?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/leads"
+  to = "/.netlify/functions/leads"
+  status = 200
+
+[[redirects]]
+  from = "/api/lead-search/history"
+  to = "/.netlify/functions/lead-search-history"
+  status = 200
+
+[[redirects]]
+  from = "/api/lead-search"
+  to = "/.netlify/functions/lead-search"
+  status = 200
+
+[[redirects]]
+  from = "/api/website-audit"
+  to = "/.netlify/functions/website-audit"
+  status = 200
+
+[[redirects]]
+  from = "/api/audits/:id"
+  to = "/.netlify/functions/audits?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/audits"
+  to = "/.netlify/functions/audits"
+  status = 200
+
+[[redirects]]
+  from = "/api/ai/qualify"
+  to = "/.netlify/functions/ai-qualify"
+  status = 200
+
+[[redirects]]
+  from = "/api/ai/generate-email"
+  to = "/.netlify/functions/ai-email-generate"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/connect"
+  to = "/.netlify/functions/gmail-auth-url"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/auth-url"
+  to = "/.netlify/functions/gmail-auth-url"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/callback"
+  to = "/.netlify/functions/gmail-oauth-callback"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/status"
+  to = "/.netlify/functions/gmail-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/send"
+  to = "/.netlify/functions/gmail-send"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/disconnect"
+  to = "/.netlify/functions/gmail-disconnect"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/revoke"
+  to = "/.netlify/functions/gmail-revoke"
+  status = 200
+
+[[redirects]]
+  from = "/api/gmail/sync-replies"
+  to = "/.netlify/functions/gmail-sync-replies"
+  status = 200
+
+[[redirects]]
+  from = "/api/emails/:id"
+  to = "/.netlify/functions/emails?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/emails"
+  to = "/.netlify/functions/emails"
+  status = 200
+
+[[redirects]]
+  from = "/api/followups/:id"
+  to = "/.netlify/functions/followups?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/followups"
+  to = "/.netlify/functions/followups"
+  status = 200
+
+[[redirects]]
+  from = "/api/dashboard/stats"
+  to = "/.netlify/functions/dashboard-stats"
+  status = 200
+
+[[redirects]]
+  from = "/api/settings/update"
+  to = "/.netlify/functions/settings-update"
+  status = 200
+
+[[redirects]]
+  from = "/api/settings"
+  to = "/.netlify/functions/settings-get"
+  status = 200
+
+[[redirects]]
+  from = "/api/integrations/status"
+  to = "/.netlify/functions/integrations-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/campaigns/:id"
+  to = "/.netlify/functions/campaigns?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/campaigns"
+  to = "/.netlify/functions/campaigns"
+  status = 200
+
+[[redirects]]
+  from = "/api/suppression"
+  to = "/.netlify/functions/suppression"
+  status = 200
+
+[[redirects]]
+  from = "/api/activities"
+  to = "/.netlify/functions/activities"
+  status = 200
+
+# ── SPA fallback ───────────────────────────────────────────────────────────────
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# ── Security headers ───────────────────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
