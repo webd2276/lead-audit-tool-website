@@ -461,6 +461,7 @@ Additional manual verification performed during development (reproducible):
 
 ## Documentation index
 
+- [docs/netlify-deploy-guide.md](docs/netlify-deploy-guide.md) — Roman Urdu step-by-step Netlify deploy guide: site import, secrets, Google Cloud setup, env vars and post-deploy verification.
 - [docs/environment-variables.md](docs/environment-variables.md) â€” every environment variable, required/optional, generation and rotation.
 - [docs/google-sheets-setup.md](docs/google-sheets-setup.md) â€” service account, sharing, `sheets:setup`, tabs/headers, quotas and caveats.
 - [docs/gmail-oauth-setup.md](docs/gmail-oauth-setup.md) â€” Google Cloud OAuth client, consent screen, scopes, verification/testing-mode notes, token handling, reply sync.
