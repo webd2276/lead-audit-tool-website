@@ -2,7 +2,7 @@
 
 A private, single-admin agency workspace for **evidence-first lead generation, website audits, AI qualification, CRM, and human-approved Gmail outreach** â€” built for DigitalWave.
 
-- **Find Leads** â€” discover local businesses with the official Google Places API (New), detect duplicates against your CRM, review real listings, and add them as leads.
+- **Find Leads** — discover local businesses with the free OpenStreetMap provider (no API key or billing) or the official Google Places API (New), detect duplicates against your CRM, review real listings, and add them as leads.
 - **Website Audits** â€” fetch a public website, record verifiable observations (HTTPS, HTTP status, HTML/SEO/accessibility/e-commerce signals), optionally add measured PageSpeed Insights metrics, and produce a transparent weighted score with evidence and recommendations.
 - **Lead CRM** â€” table and kanban pipeline, filters, CSV import/export, duplicate detection, lead detail drawer with audits, emails and activity history.
 - **AI Email Studio** â€” generate evidence-grounded drafts (or use the deterministic generator), edit them, approve them, and send them individually through Gmail only after explicit confirmation.
@@ -24,7 +24,7 @@ Nothing is sent automatically: **no bulk sending, no automatic follow-up emails,
 - [Integrations](#integrations)
   - [Google Sheets (CRM database)](#google-sheets-crm-database)
   - [Gmail OAuth 2.0](#gmail-oauth-20)
-  - [Google Places API (New)](#google-places-api-new)
+  - [Lead discovery: free OpenStreetMap or Google Places](#lead-discovery-free-openstreetmap-or-google-places)
   - [PageSpeed Insights (optional)](#pagespeed-insights-optional)
   - [AI provider (optional)](#ai-provider-optional)
 - [Environment variables](#environment-variables)
@@ -67,14 +67,14 @@ Nothing is sent automatically: **no bulk sending, no automatic follow-up emails,
 â”‚     â”œâ”€ api/handlers.ts         # all HTTP handlers, auth middleware, envelopes
 â”‚     â”œâ”€ repository/             # CrmRepository interface, GoogleSheetsRepository, LocalJsonRepository, MemoryRepository
 â”‚     â”œâ”€ audit/                  # SSRF guard, guarded fetcher, HTML analyzers, PageSpeed, scoring
-â”‚     â”œâ”€ services/               # settings, leads, audits, ai, qualification, email-generator, emails, gmail, followups, campaigns, suppression, dashboard, places, integrations
+â”‚     â”œâ”€ services/               # settings, leads, audits, ai, qualification, email-generator, emails, gmail, followups, campaigns, suppression, dashboard, places, osm, lead-search, integrations
 â”‚     â”œâ”€ gmail/oauth-state.ts    # signed OAuth state (JWT) + nonce cookie
 â”‚     â”œâ”€ auth.ts                 # session cookies, CSRF, login rate limiter
 â”‚     â””â”€ config.ts, crypto.ts, errors.ts, http.ts, password.ts, rate-limit.ts, logger.ts
 â”œâ”€ shared/                       # constants, types, zod schemas, CSV helpers (used by frontend and backend)
 â”œâ”€ server/dev-server.ts          # local API + static server (npm run dev:api / npm run dev / npm start)
 â”œâ”€ scripts/                      # setup:local, admin:hash, sheets:setup
-â”œâ”€ tests/                        # Vitest suite (209 tests)
+â”œâ”€ tests/                        # Vitest suite (215 tests)
 â””â”€ docs/                         # detailed setup, security, API and environment references
 ```
 
@@ -117,7 +117,7 @@ First local smoke test:
 
 1. Open http://localhost:5173, sign in with the credentials printed by `setup:local`.
 2. Go to **Website Audits**, run an audit on `https://example.com` â€” you should get real fetched observations and a score.
-3. Add a lead manually in **Lead CRM** or run **Find Leads** if `GOOGLE_PLACES_API_KEY` is configured.
+3. Add a lead manually in **Lead CRM**, or run **Find Leads** (free OpenStreetMap works with no API key; Google Places is used instead when `GOOGLE_PLACES_API_KEY` is configured).
 4. In **Email Studio**, compose from a lead, edit/approve, and try sending: without Gmail connected the send is blocked with a clear message and the draft is left untouched (no false "sent" state).
 
 ---
@@ -157,7 +157,7 @@ Netlify â†’ **Site configuration â†’ Environment variables**. At minim
 Optional integrations (each is independently enabled by its variables):
 
 - **Gmail**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=https://YOUR-SITE.netlify.app/api/gmail/callback`
-- **Lead discovery**: `GOOGLE_PLACES_API_KEY`
+- **Lead discovery**: free OpenStreetMap by default (no variables needed); optional `LEAD_SEARCH_PROVIDER` (`auto` / `osm` / `google_places`) and `GOOGLE_PLACES_API_KEY` for Google Places
 - **Measured audit metrics**: `PAGESPEED_API_KEY`
 - **AI**: `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, and optionally `AI_BASE_URL`
 
@@ -170,7 +170,7 @@ See [docs/environment-variables.md](docs/environment-variables.md) for the compl
 1. Trigger the deploy. The build creates the SPA and bundles each function from `netlify/functions/*.ts`.
 2. Set the production redirect URI in Google Cloud (**APIs & Services â†’ Credentials â†’ your OAuth client â†’ Authorized redirect URIs**): `https://YOUR-SITE.netlify.app/api/gmail/callback`.
 3. Set `GOOGLE_REDIRECT_URI` to the same value and redeploy (env changes require a new deploy to take effect).
-4. Sign in at `https://YOUR-SITE.netlify.app`, open **Integrations**, and confirm the status cards: Sheets, Gmail OAuth, Places, PageSpeed, AI. Connected/not-configured states are shown explicitly.
+4. Sign in at `https://YOUR-SITE.netlify.app`, open **Integrations**, and confirm the status cards: Sheets, Gmail OAuth, Lead discovery (free OpenStreetMap or Google Places), PageSpeed, AI. Connected/not-configured states are shown explicitly.
 5. Open **Settings** and verify the agency profile, signature, daily send limit and follow-up interval.
 
 ### 4. Post-deploy checklist
@@ -241,13 +241,17 @@ TL;DR:
 
 Important: with an **External** app in **Testing** publishing status, Google expires refresh tokens after **7 days** â€” you will be asked to reconnect weekly. Publish the app (may require Google verification for the sensitive Gmail scopes) or use an Internal (Workspace) app to avoid that. The app uses only `gmail.send` and `gmail.readonly` â€” never full mailbox modify/delete scopes.
 
-### Google Places API (New)
+### Lead discovery: free OpenStreetMap or Google Places
 
-1. Google Cloud project â†’ enable **Places API (New)** and billing.
+**Free default (no API key, no billing):** Find Leads uses OpenStreetMap automatically whenever `GOOGLE_PLACES_API_KEY` is empty. The backend geocodes the city/country with Nominatim (`nominatim.openstreetmap.org/search`) and searches business POIs with the Overpass API (`overpass-api.de/api/interpreter`, with `overpass.kumi.systems` as fallback). It maps real OSM tags (name, address, website, phone, email, category, city, country) into discovered businesses, flags duplicates against your CRM, supports the same city/country/website/quality filters and adds leads with source `OpenStreetMap`. No ratings are available (shown as none) and OpenStreetMap coverage varies by area. Public OSM services are shared community infrastructure: searches are click-driven, cached in memory for 10 minutes, rate-limited to 30/min per admin, and sent with an identifying `User-Agent`. Details: [docs/free-lead-discovery-osm.md](docs/free-lead-discovery-osm.md). Set `LEAD_SEARCH_PROVIDER=osm` to force the free provider even if a Google key exists.
+
+**Optional upgrade — Google Places API (New):**
+
+1. Google Cloud project → enable **Places API (New)** and billing.
 2. Create an API key, restrict it to **Places API (New)** (and optionally your server egress IPs; server-side calls carry no browser referrer).
-3. Set `GOOGLE_PLACES_API_KEY`.
+3. Set `GOOGLE_PLACES_API_KEY` (and optionally `LEAD_SEARCH_PROVIDER=google_places` to require Google Places). When a key is set, `LEAD_SEARCH_PROVIDER=auto` (default) switches to Google Places automatically.
 4. Use **Find Leads**: enter a niche (e.g. "dentists") and a location (e.g. "Austin, Texas"). The backend calls `https://places.googleapis.com/v1/places:searchText` with an explicit `X-Goog-FieldMask` (only the fields the CRM needs), `pageSize: 20`, and Google's `nextPageToken` pagination (up to 3 pages / ~60 results per search; tokens expire quickly).
-5. Listings without a website are shown as **"No website listed on Google"** (a statement about the listing â€” not a claim that the business has no website). Each result is checked against existing leads using domain, email, phone, place ID and name+city keys; duplicates are badged and skipped on add. Search history keeps the last 20 searches. The results table can be exported to CSV client-side (with formula-injection guards).
+5. Listings without a website are shown as **"No website listed"** (a statement about the source listing â€” not a claim that the business has no website). Each result is checked against existing leads using domain, email, phone, place ID and name+city keys; duplicates are badged and skipped on add. Search history keeps the last 20 searches. The results table can be exported to CSV client-side (with formula-injection guards).
 
 ### PageSpeed Insights (optional)
 
@@ -286,7 +290,7 @@ Quick summary:
 | Admin auth | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `AUTH_SESSION_SECRET`, `SESSION_TTL_HOURS` |
 | Google Sheets | `DATABASE_PROVIDER`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`, `GOOGLE_SHEETS_SPREADSHEET_ID` |
 | Gmail OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `TOKEN_ENCRYPTION_KEY` |
-| Discovery | `GOOGLE_PLACES_API_KEY` |
+| Discovery | `LEAD_SEARCH_PROVIDER` (`auto` / `osm` / `google_places`), optional `GOOGLE_PLACES_API_KEY`, optional `OSM_NOMINATIM_URL` / `OSM_OVERPASS_URL` |
 | Measured metrics | `PAGESPEED_API_KEY` |
 | AI (optional) | `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_BASE_URL` |
 | Local server only | `LOCAL_DATA_FILE`, `PORT`, `HOST`, `SERVE_DIST` |
@@ -410,7 +414,7 @@ Full checklist with verification steps: **[docs/security-checklist.md](docs/secu
 ## Tests and verification
 
 ```bash
-npm test          # 11 test files, 209 tests (Vitest)
+npm test          # 12 test files, 215 tests (Vitest)
 npm run typecheck # both tsconfigs
 npm run build     # typecheck + vite build
 ```
@@ -448,7 +452,9 @@ Additional manual verification performed during development (reproducible):
 | OAuth callback redirects to `/integrations?gmail=error&reason=...` | `access_denied` = consent not granted; `session_expired` = session expired mid-flow (sign in again); `OAUTH_STATE_*` = state/cookie mismatch/expired (start again; ensure `APP_URL` matches the origin); `oauth_failed`/`GMAIL_TOKEN_EXCHANGE_FAILED` = client ID/secret/redirect URI mismatch or API not enabled. |
 | Gmail disconnects after ~7 days | External OAuth app in **Testing** expires refresh tokens after 7 days. Publish the app or use an Internal app (Workspace), then reconnect. |
 | `GMAIL_NOT_CONNECTED` / `GMAIL_READ_SCOPE_MISSING` / `GMAIL_SEND_SCOPE_MISSING` | Connect Gmail in Integrations; if scopes were previously denied or changed, disconnect (or revoke) and reconnect to grant both scopes. |
-| `PLACES_NOT_CONFIGURED` | Set `GOOGLE_PLACES_API_KEY`, enable **Places API (New)**, and check billing/quota. |
+| `PLACES_NOT_CONFIGURED` | `LEAD_SEARCH_PROVIDER=google_places` is set without a key. Add `GOOGLE_PLACES_API_KEY` (enable **Places API (New)**), or set `LEAD_SEARCH_PROVIDER=auto`/`osm` to use the free OpenStreetMap provider. |
+| `OSM_RATE_LIMITED` / `OSM_UNREACHABLE` / `OSM_QUERY_FAILED` | Free OpenStreetMap provider is busy or rate-limited; retry after a minute or narrow the search to one city. Results are cached for 10 minutes per function instance. |
+| `OSM_LOCATION_NOT_FOUND` | Check the city/country spelling or try a nearby larger city. |
 | Audit fetch fails for a valid site | Site blocks bots, times out (>8 s), serves >2 MB HTML, too many redirects, or resolves to a private IP (blocked by design). The audit records the specific fetch error. |
 | Audit shows "measured metrics unavailable" | `PAGESPEED_API_KEY` not set, PageSpeed quota/rate limit, or the URL cannot be analyzed by PageSpeed. Heuristic checks still run. |
 | Email send returns `EMAIL_NOT_APPROVED` | Click **Approve** first; editing an approved draft resets it to draft. |
@@ -462,7 +468,8 @@ Additional manual verification performed during development (reproducible):
 ## Documentation index
 
 - [docs/netlify-deploy-guide.md](docs/netlify-deploy-guide.md) — Roman Urdu step-by-step Netlify deploy guide: site import, secrets, Google Cloud setup, env vars and post-deploy verification.
-- [docs/environment-variables.md](docs/environment-variables.md) â€” every environment variable, required/optional, generation and rotation.
+- [docs/free-lead-discovery-osm.md](docs/free-lead-discovery-osm.md) — Roman Urdu guide to free lead discovery with OpenStreetMap (no Google Places API key or billing needed).
+- [docs/environment-variables.md](docs/environment-variables.md) — every environment variable, required/optional, generation and rotation.
 - [docs/google-sheets-setup.md](docs/google-sheets-setup.md) â€” service account, sharing, `sheets:setup`, tabs/headers, quotas and caveats.
 - [docs/gmail-oauth-setup.md](docs/gmail-oauth-setup.md) â€” Google Cloud OAuth client, consent screen, scopes, verification/testing-mode notes, token handling, reply sync.
 - [docs/security-checklist.md](docs/security-checklist.md) â€” deployment security checklist and verification commands.

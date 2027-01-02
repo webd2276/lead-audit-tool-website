@@ -394,6 +394,8 @@ export interface DashboardStats {
 }
 
 // ── Lead discovery ──────────────────────────────────────────────────────────────
+export type LeadSearchSource = 'google_places' | 'openstreetmap';
+
 export interface DiscoveredBusiness {
   place_id: string;
   business_name: string;
@@ -401,7 +403,8 @@ export interface DiscoveredBusiness {
   address: string | null;
   website: string | null;
   phone: string | null;
-  google_maps_url: string | null;
+  email: string | null;
+  map_url: string | null;
   rating: number | null;
   rating_count: number | null;
   country: string | null;
@@ -420,7 +423,7 @@ export interface LeadSearchResult {
   total_available: number | null;
   filters_echo: Record<string, string>;
   duplicates_in_page: number;
-  source: 'google_places';
+  source: LeadSearchSource;
   notice: string | null;
 }
 
@@ -490,8 +493,11 @@ export interface IntegrationStatus {
     spreadsheet_url: string | null;
     missing_config: string[];
   };
-  google_places: {
+  lead_discovery: {
     configured: boolean;
+    provider: LeadSearchSource;
+    provider_label: string;
+    free: boolean;
     missing_config: string[];
     message: string;
   };

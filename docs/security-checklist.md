@@ -75,7 +75,7 @@ Use this checklist before going live and after any change to authentication, int
 
 ## 7. Dependency, build and deployment hygiene
 
-- [ ] `npm test` is green (209 tests) and `npm run typecheck` and `npm run build` pass in CI/Netlify deploy.
+- [ ] `npm test` is green (215 tests) and `npm run typecheck` and `npm run build` pass in CI/Netlify deploy.
 - [ ] Dependencies pinned via `package-lock.json`; `npm ci` used in CI/Netlify; schedule `npm audit` / Dependabot or Renovate review.
 - [ ] Netlify deploy previews are access-controlled or treated as non-production (they share env variables only if you configure them; don't expose production secrets to preview branches unless intended).
 - [ ] No `DATABASE_PROVIDER=local` in production; `DATABASE_PROVIDER=google` is required (the hosted runtime rejects `local`).

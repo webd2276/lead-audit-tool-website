@@ -1,4 +1,4 @@
-import * as React from 'react';
+﻿import * as React from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import Papa from 'papaparse';
@@ -77,7 +77,7 @@ function parseImportCsv(text: string): { rows: ImportRow[]; errors: string[] } {
     }
     const businessName = typeof row.business_name === 'string' ? row.business_name.trim() : '';
     if (!businessName) {
-      errors.push(`Row ${index + 2}: missing business name — skipped.`);
+      errors.push(`Row ${index + 2}: missing business name â€” skipped.`);
       return;
     }
     row.business_name = businessName;
@@ -416,7 +416,7 @@ export default function LeadsPage() {
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search leads…" className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search leadsâ€¦" className="pl-9" />
             </div>
             <Button variant={showFilters || category || priority || industry ? 'subtle' : 'outline'} size="sm" onClick={() => setShowFilters((value) => !value)} className="shrink-0">
               <Filter /> Filters {(category ? 1 : 0) + (priority ? 1 : 0) + (industry ? 1 : 0) > 0 ? `(${(category ? 1 : 0) + (priority ? 1 : 0) + (industry ? 1 : 0)})` : ''}
@@ -468,7 +468,7 @@ export default function LeadsPage() {
           <div className="flex flex-wrap items-center gap-3 border-b border-indigo-100 bg-indigo-50/60 px-4 py-3 sm:px-5">
             <span className="text-[13px] font-medium text-indigo-900">{selected.size} selected</span>
             <Select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-9 w-auto min-w-[170px]">
-              <option value="">Change status to…</option>
+              <option value="">Change status toâ€¦</option>
               {LEAD_STATUSES.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
             </Select>
             <Button size="sm" disabled={!bulkStatus} onClick={() => setBulkOpen(true)}>Apply</Button>
@@ -488,7 +488,7 @@ export default function LeadsPage() {
               <EmptyState
                 icon={Building2}
                 title={anyFilter ? 'No leads match these filters' : 'Your CRM is empty'}
-                description={anyFilter ? 'Try clearing filters or searching for something else.' : 'Add a lead manually, import a CSV, or discover businesses with Google Places.'}
+                description={anyFilter ? 'Try clearing filters or searching for something else.' : 'Add a lead manually, import a CSV, or discover businesses in Find Leads.'}
                 action={anyFilter ? <Button variant="outline" size="sm" onClick={clearFilters}>Clear filters</Button> : <Button variant="gradient" size="sm" onClick={openCreate}><Plus /> Add your first lead</Button>}
               />
             ) : (
@@ -524,7 +524,7 @@ export default function LeadsPage() {
                               <div className="truncate font-medium text-slate-900">{lead.business_name}</div>
                               <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
                                 <span className="truncate">{lead.industry}</span>
-                                {lead.city ? <><span>·</span><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{lead.city}</span></> : null}
+                                {lead.city ? <><span>Â·</span><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{lead.city}</span></> : null}
                               </div>
                             </div>
                           </div>
@@ -552,12 +552,12 @@ export default function LeadsPage() {
                             <span className="text-xs text-amber-600">No website listed</span>
                           )}
                         </td>
-                        <td className="table-td">{lead.priority ? <Badge tone={PRIORITY_TONES[lead.priority]}>{lead.priority}</Badge> : <span className="text-xs text-slate-400">—</span>}</td>
+                        <td className="table-td">{lead.priority ? <Badge tone={PRIORITY_TONES[lead.priority]}>{lead.priority}</Badge> : <span className="text-xs text-slate-400">â€”</span>}</td>
                         <td className="table-td">
                           {lead.next_followup_at ? (
                             <span className={cn('text-[13px]', new Date(lead.next_followup_at).getTime() < Date.now() ? 'font-medium text-rose-600' : 'text-slate-600')}>{formatDate(lead.next_followup_at, { year: undefined })}</span>
                           ) : (
-                            <span className="text-xs text-slate-400">—</span>
+                            <span className="text-xs text-slate-400">â€”</span>
                           )}
                         </td>
                         <td className="table-td whitespace-nowrap text-xs text-slate-500">{formatDate(lead.created_at, { year: undefined })}</td>
@@ -578,7 +578,7 @@ export default function LeadsPage() {
             ) : boardQuery.isError ? (
               <ErrorState message={errorMessage(boardQuery.error)} onRetry={() => void boardQuery.refetch()} />
             ) : activeBoard.length === 0 ? (
-              <EmptyState icon={KanbanSquare} title="No leads to show on the board" description="Add or discover leads, then drag them between pipeline stages — or use the menu on each card." />
+              <EmptyState icon={KanbanSquare} title="No leads to show on the board" description="Add or discover leads, then drag them between pipeline stages â€” or use the menu on each card." />
             ) : (
               <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-thin">
                 {COLUMNS.filter((column) => !status || column.status === status).map((column) => {
@@ -603,7 +603,7 @@ export default function LeadsPage() {
                                   <span className="text-[13px] font-semibold leading-snug text-slate-900">{lead.business_name}</span>
                                   {lead.audit_score !== null ? <span className={cn('shrink-0 text-sm font-semibold', scoreColorClass(lead.audit_score))}>{lead.audit_score}</span> : null}
                                 </div>
-                                <div className="mt-1 text-xs text-slate-500">{[lead.industry, lead.city].filter(Boolean).join(' · ')}</div>
+                                <div className="mt-1 text-xs text-slate-500">{[lead.industry, lead.city].filter(Boolean).join(' Â· ')}</div>
                                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                                   {lead.opportunity_category ? <Badge tone={CATEGORY_TONES[lead.opportunity_category]} className="px-1.5 py-0 text-[10px]">{CATEGORY_LABELS[lead.opportunity_category]}</Badge> : null}
                                   {lead.priority ? <Badge tone={PRIORITY_TONES[lead.priority]} className="px-1.5 py-0 text-[10px]">{lead.priority}</Badge> : null}
@@ -646,7 +646,7 @@ export default function LeadsPage() {
         open={bulkOpen}
         onOpenChange={setBulkOpen}
         title={`Update ${selected.size} lead${selected.size === 1 ? '' : 's'}?`}
-        description={`Selected leads will be moved to “${bulkStatus}”. Closed stages (Won / Lost) clear scheduled follow-ups.`}
+        description={`Selected leads will be moved to â€œ${bulkStatus}â€. Closed stages (Won / Lost) clear scheduled follow-ups.`}
         confirmLabel="Update statuses"
         loading={bulkMutation.isPending}
         onConfirm={() => { if (bulkStatus) bulkMutation.mutate({ ids: [...selected], status: bulkStatus }); }}
@@ -657,7 +657,7 @@ export default function LeadsPage() {
         <DialogContent title="Import leads from CSV" description="Upload or paste a CSV with a header row. Duplicate leads are detected automatically and skipped." size="lg">
           <div className="space-y-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-xs leading-relaxed text-slate-600">
-              <span className="font-semibold text-slate-800">Recognised columns:</span> business_name (required), contact_name, email, phone, website, country, city, industry, status, priority, source, notes, assigned_owner, next_followup_at, opt_out. Common aliases like “Company”, “Business Email” or “Website URL” also work.
+              <span className="font-semibold text-slate-800">Recognised columns:</span> business_name (required), contact_name, email, phone, website, country, city, industry, status, priority, source, notes, assigned_owner, next_followup_at, opt_out. Common aliases like â€œCompanyâ€, â€œBusiness Emailâ€ or â€œWebsite URLâ€ also work.
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-[13px] font-medium text-indigo-700 transition hover:bg-indigo-100">
@@ -679,12 +679,12 @@ export default function LeadsPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="outline" size="sm" onClick={previewPasted}><RefreshCw /> Preview rows</Button>
               {importPreview ? (
-                <span className="text-xs text-slate-500">{importPreview.rows.length} valid row{importPreview.rows.length === 1 ? '' : 's'} to import{importPreview.errors.length ? ` · ${importPreview.errors.length} issue(s)` : ''}</span>
+                <span className="text-xs text-slate-500">{importPreview.rows.length} valid row{importPreview.rows.length === 1 ? '' : 's'} to import{importPreview.errors.length ? ` Â· ${importPreview.errors.length} issue(s)` : ''}</span>
               ) : null}
             </div>
             {importPreview && importPreview.errors.length > 0 ? (
               <ul className="max-h-28 space-y-1 overflow-y-auto rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                {importPreview.errors.slice(0, 12).map((issue, index) => <li key={index}>• {issue}</li>)}
+                {importPreview.errors.slice(0, 12).map((issue, index) => <li key={index}>â€¢ {issue}</li>)}
               </ul>
             ) : null}
             {importPreview && importPreview.rows.length > 0 ? (
@@ -697,14 +697,14 @@ export default function LeadsPage() {
                     {importPreview.rows.slice(0, 8).map((row, index) => (
                       <tr key={index}>
                         <td className="px-3 py-2 font-medium text-slate-800">{String(row.business_name ?? '')}</td>
-                        <td className="px-3 py-2 text-slate-600">{String(row.contact_name ?? '—')}</td>
-                        <td className="px-3 py-2 text-slate-600">{String(row.email ?? '—')}</td>
+                        <td className="px-3 py-2 text-slate-600">{String(row.contact_name ?? 'â€”')}</td>
+                        <td className="px-3 py-2 text-slate-600">{String(row.email ?? 'â€”')}</td>
                         <td className="px-3 py-2 text-slate-600">{String(row.status ?? 'New')}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {importPreview.rows.length > 8 ? <div className="border-t border-slate-100 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">…and {importPreview.rows.length - 8} more row(s)</div> : null}
+                {importPreview.rows.length > 8 ? <div className="border-t border-slate-100 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">â€¦and {importPreview.rows.length - 8} more row(s)</div> : null}
               </div>
             ) : null}
             {importResult ? (
@@ -712,7 +712,7 @@ export default function LeadsPage() {
                 <div className="font-semibold">Import finished: {importResult.imported} imported, {importResult.skipped} skipped.</div>
                 {importResult.skipped_rows.length > 0 ? (
                   <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto text-xs text-emerald-800">
-                    {importResult.skipped_rows.slice(0, 20).map((row, index) => <li key={index}>Row {row.row} — {row.business_name}: {row.reason}</li>)}
+                    {importResult.skipped_rows.slice(0, 20).map((row, index) => <li key={index}>Row {row.row} â€” {row.business_name}: {row.reason}</li>)}
                   </ul>
                 ) : null}
               </div>

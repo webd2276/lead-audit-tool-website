@@ -5,7 +5,7 @@
 
 Code production-ready hai:
 - `npm run build` → pass (typecheck + Vite build)
-- `npm test` → 11 files, 209 tests pass
+- `npm test` → 12 files, 215 tests pass (including OpenStreetMap free lead discovery tests)
 - GitHub repo: `webd2276/lead-audit-tool-website`, branch `main`
 - Koi secret repo mein tracked nahi (`.env.local`, `.data/`, `dist/` gitignored)
 
@@ -96,7 +96,7 @@ Ek hi Google Cloud project use kar sakte hain: https://console.cloud.google.com
 
 | Feature | Google Cloud mein kya karein | Env vars |
 |---|---|---|
-| **Find Leads** | **Places API (New)** enable → API key banayein (key ko Places API (New) tak restrict karein) | `GOOGLE_PLACES_API_KEY` |
+| **Find Leads** | **Free (default):** koi Google setup nahi — OpenStreetMap (Nominatim + Overpass) automatically use hota hai, na API key na billing. **Optional upgrade:** **Places API (New)** enable → API key banayein (key ko Places API (New) tak restrict karein) | Koi env var zaroori nahi (free); optional `GOOGLE_PLACES_API_KEY` (Google Places ke liye) |
 | **Measured PageSpeed** | **PageSpeed Insights API** enable → API key | `PAGESPEED_API_KEY` |
 | **AI (optional)** | Koi Google setup nahi | `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, optional `AI_BASE_URL` |
 
@@ -136,7 +136,8 @@ Sab variables ko **Functions** scope dein (Builds scope optional), secrets par "
 
 | Key | Value |
 |---|---|
-| `GOOGLE_PLACES_API_KEY` | Places API (New) key |
+| `LEAD_SEARCH_PROVIDER` | `auto` (default) = Google Places key ho to Google, warna free OpenStreetMap; `osm` = hamesha free OpenStreetMap; `google_places` = sirf Google Places (key zaroori) |
+| `GOOGLE_PLACES_API_KEY` | Optional — Places API (New) key. Khali chhodne par Find Leads free OpenStreetMap use karega |
 | `PAGESPEED_API_KEY` | PageSpeed Insights key |
 | `AI_PROVIDER` | `openai` / `openai-compatible` / `ollama` / `none` (khali = auto) |
 | `AI_MODEL` | jaise `gpt-4o-mini` ya `llama3.1:8b` |
@@ -146,6 +147,7 @@ Sab variables ko **Functions** scope dein (Builds scope optional), secrets par "
 > **Important:** Env vars add/change karne ke baad **naya deploy zaroori hai** — Deploys → **Trigger deploy → Deploy site**. Warna purane env vars hi rehte hain.
 > `DATABASE_PROVIDER=local` hosted runtime par refuse hota hai — production mein sirf `google`.
 > Kisi bhi secret ko `VITE_` prefix na dein — app khud koi `VITE_` variable use nahi karta.
+> **Google Places API ki zaroorat nahi:** Find Leads ke liye koi Places key/billing nahi chahiye — free OpenStreetMap source default hai. Bas `GOOGLE_PLACES_API_KEY` khali rakhein (ya `LEAD_SEARCH_PROVIDER=osm` set karein).
 
 ---
 
@@ -160,9 +162,10 @@ Sab variables ko **Functions** scope dein (Builds scope optional), secrets par "
 3. **Login:** apne `ADMIN_EMAIL` + password se sign in karein.
 4. **Sheets:** Lead CRM mein ek lead add karein → Google Sheet ke **Leads** tab mein row verify karein.
 5. **Audit:** Website Audits mein `https://example.com` chalayein → real checks + score.
-6. **Gmail:** Integrations → **Connect Gmail** → Google consent ("Google hasn't verified this app" par Advanced → Go to app) → connected dikhe to Email Studio se khud ko test email bhejein (draft → Approve → Send → confirm dialog).
-7. **Integrations page:** har card ka status check karein (configured / not configured with missing list).
-8. **Security headers:** `curl -sI https://YOUR-SITE.netlify.app/` → CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.
+6. **Find Leads (free):** Find Leads mein niche `Dental clinics` + city `Austin` + country `United States` se search karein → OpenStreetMap results aa jayenge (bina kisi API key ke). Kisi result par **Add to CRM** dabayein aur Sheet mein row check karein.
+7. **Gmail:** Integrations → **Connect Gmail** → Google consent ("Google hasn't verified this app" par Advanced → Go to app) → connected dikhe to Email Studio se khud ko test email bhejein (draft → Approve → Send → confirm dialog).
+8. **Integrations page:** har card ka status check karein — Lead discovery card par "Free · OpenStreetMap" dikhna chahiye (agar Google key nahi hai).
+9. **Security headers:** `curl -sI https://YOUR-SITE.netlify.app/` → CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy.
 
 Checklist form: [`security-checklist.md`](security-checklist.md)
 
@@ -180,7 +183,9 @@ Checklist form: [`security-checklist.md`](security-checklist.md)
 | `GMAIL_NOT_CONFIGURED` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TOKEN_ENCRYPTION_KEY` missing — Integrations card missing list dikhata hai |
 | Gmail ~7 din baad disconnect | External app Testing mode ki refresh-token expiry — Integrations se reconnect karein, ya Internal/Production karein |
 | Login par 429 `LOGIN_RATE_LIMITED` | 5 ghalat attempts = 15 min lock (per function instance) |
-| `PLACES_NOT_CONFIGURED` | `GOOGLE_PLACES_API_KEY` add karke redeploy karein |
+| `PLACES_NOT_CONFIGURED` | `LEAD_SEARCH_PROVIDER=google_places` set hai magar key nahi — ya to `GOOGLE_PLACES_API_KEY` add karke redeploy karein, ya `LEAD_SEARCH_PROVIDER=auto`/`osm` karein (free OpenStreetMap) |
+| `OSM_RATE_LIMITED` / `OSM_UNREACHABLE` | Free OpenStreetMap service busy/rate-limited hai — 1 minute baad retry karein (search results 10 min cache hote hain) |
+| `OSM_LOCATION_NOT_FOUND` | City/country ka naam check karein ya nearby bara city try karein |
 | Send par `EMAIL_NOT_APPROVED` | Pehle **Approve** karein; approved draft edit karne par wapas draft ban jata hai |
 | Send par `DAILY_SEND_LIMIT_REACHED` | Aaj (UTC) ke sends + in-flight limit (default 40) — Settings se barhayein ya agle din |
 | `AUTH_SESSION_SECRET is not configured` | 32+ chars ka random secret set karein |

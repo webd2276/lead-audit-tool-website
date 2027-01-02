@@ -462,13 +462,23 @@ describe('authenticated lead API flow', () => {
   });
 
   it('lead discovery endpoints report missing Google Places configuration as a structured error rather than crashing', async () => {
+    const previousProvider = process.env.LEAD_SEARCH_PROVIDER;
+    const previousKey = process.env.GOOGLE_PLACES_API_KEY;
     delete process.env.GOOGLE_PLACES_API_KEY;
-    const search = await leadSearch(apiRequest('/api/lead-search?query=dentists&location=Austin', { cookie }));
-    expect(search.status).toBeGreaterThanOrEqual(400);
-    const payload = await readEnvelope(search);
-    expect(payload.success).toBe(false);
-    expect(payload.data).toBeNull();
-    expect(payload.error?.code).toMatch(/PLACES|CONFIG/);
+    process.env.LEAD_SEARCH_PROVIDER = 'google_places';
+    try {
+      const search = await leadSearch(apiRequest('/api/lead-search?niche=dentists&city=Austin', { cookie }));
+      expect(search.status).toBeGreaterThanOrEqual(400);
+      const payload = await readEnvelope(search);
+      expect(payload.success).toBe(false);
+      expect(payload.data).toBeNull();
+      expect(payload.error?.code).toBe('PLACES_NOT_CONFIGURED');
+    } finally {
+      if (previousProvider === undefined) delete process.env.LEAD_SEARCH_PROVIDER;
+      else process.env.LEAD_SEARCH_PROVIDER = previousProvider;
+      if (previousKey === undefined) delete process.env.GOOGLE_PLACES_API_KEY;
+      else process.env.GOOGLE_PLACES_API_KEY = previousKey;
+    }
 
     const history = await leadSearchHistory(apiRequest('/api/lead-search/history', { cookie }));
     expect(history.status).toBe(200);

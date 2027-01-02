@@ -78,7 +78,8 @@ import {
   listLeads,
   updateLead,
 } from '../services/leads';
-import { clearSearchHistory, listSearchHistory, searchBusinesses } from '../services/places';
+import { searchLeads } from '../services/lead-search';
+import { clearSearchHistory, listSearchHistory } from '../services/places';
 import { qualifyLead } from '../services/qualification';
 import { getAppSettings, updateAppSettings } from '../services/settings';
 import { addSuppression, listSuppression, removeSuppression } from '../services/suppression';
@@ -226,12 +227,12 @@ export const leadsExport: Handler = withAuth(async ({ req, url }) => {
   });
 });
 
-// ── Lead discovery (Google Places) ──────────────────────────────────────────────
+// ── Lead discovery (Google Places or free OpenStreetMap) ────────────────────────
 export const leadSearch: Handler = withAuth(
   async ({ req, session, url }) => {
     requireMethod(req, ['GET']);
     const query = leadSearchQuerySchema.parse(cleanQuery(url));
-    const result = await searchBusinesses(getRepository(), query, session.email);
+    const result = await searchLeads(getRepository(), query, session.email);
     return ok(result);
   },
   { rateLimit: { scope: 'lead-search', limit: 30, windowMs: 60_000 } },

@@ -1,4 +1,4 @@
-import * as React from 'react';
+﻿import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, Radar, GaugeCircle } from 'lucide-react';
 import { apiFetch, errorMessage } from '@/lib/api';
@@ -83,7 +83,7 @@ export default function LoginPage() {
 
           <div className="mt-10 grid gap-4">
             {[
-              { icon: Radar, title: 'Discover local prospects', copy: 'Search Google Places by niche, city and website status.' },
+              { icon: Radar, title: 'Discover local prospects', copy: 'Discover local businesses by niche, city and website status — free OpenStreetMap source included.' },
               { icon: GaugeCircle, title: 'Audit real websites', copy: 'Measured PageSpeed metrics separated from deterministic checks.' },
               { icon: ShieldCheck, title: 'Human-approved sending', copy: 'Draft, review, approve and confirm every single email.' },
             ].map(({ icon: Icon, title, copy }) => (
@@ -100,7 +100,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="relative text-xs text-slate-500">© {new Date().getFullYear()} DigitalWave. Internal tool — authorized access only.</p>
+        <p className="relative text-xs text-slate-500">Â© {new Date().getFullYear()} DigitalWave. Internal tool â€” authorized access only.</p>
       </div>
 
       {/* Form panel */}
@@ -181,7 +181,7 @@ export default function LoginPage() {
             ) : null}
 
             <Button type="submit" variant="gradient" size="lg" className="mt-2 w-full" loading={submitting} disabled={!adminConfigured}>
-              {submitting ? 'Signing in…' : 'Sign in to workspace'}
+              {submitting ? 'Signing inâ€¦' : 'Sign in to workspace'}
             </Button>
           </form>
 

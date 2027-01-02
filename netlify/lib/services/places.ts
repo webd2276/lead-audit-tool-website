@@ -1,4 +1,4 @@
-import { TARGET_INDUSTRIES } from '../../../shared/constants';
+﻿import { TARGET_INDUSTRIES } from '../../../shared/constants';
 import type { LeadSearchQuery } from '../../../shared/schemas';
 import type { Audit, DiscoveredBusiness, Lead, LeadSearchResult, SearchHistoryEntry } from '../../../shared/types';
 import { badGateway, configError, unprocessable } from '../errors';
@@ -28,14 +28,14 @@ const PLACES_FIELD_MASK = [
   'nextPageToken',
 ].join(',');
 
-// Common country names → ISO 3166-1 alpha-2 for the Places regionCode hint.
+// Common country names â†’ ISO 3166-1 alpha-2 for the Places regionCode hint.
 const COUNTRY_CODES: Record<string, string> = {
   'united states': 'US', 'united states of america': 'US', usa: 'US', us: 'US', america: 'US',
   canada: 'CA', 'united kingdom': 'GB', uk: 'GB', 'great britain': 'GB', england: 'GB', scotland: 'GB', wales: 'GB',
   australia: 'AU', 'new zealand': 'NZ', ireland: 'IE', germany: 'DE', france: 'FR', spain: 'ES', portugal: 'PT',
   italy: 'IT', netherlands: 'NL', belgium: 'BE', switzerland: 'CH', austria: 'AT', sweden: 'SE', norway: 'NO',
   denmark: 'DK', finland: 'FI', poland: 'PL', 'czech republic': 'CZ', czechia: 'CZ', greece: 'GR', turkey: 'TR',
-  'türkiye': 'TR', 'united arab emirates': 'AE', uae: 'AE', 'saudi arabia': 'SA', qatar: 'QA', kuwait: 'KW',
+  'tÃ¼rkiye': 'TR', 'united arab emirates': 'AE', uae: 'AE', 'saudi arabia': 'SA', qatar: 'QA', kuwait: 'KW',
   bahrain: 'BH', oman: 'OM', israel: 'IL', egypt: 'EG', 'south africa': 'ZA', nigeria: 'NG', kenya: 'KE',
   morocco: 'MA', india: 'IN', pakistan: 'PK', bangladesh: 'BD', 'sri lanka': 'LK', nepal: 'NP',
   singapore: 'SG', malaysia: 'MY', indonesia: 'ID', thailand: 'TH', vietnam: 'VN', 'viet nam': 'VN',
@@ -46,11 +46,11 @@ const COUNTRY_CODES: Record<string, string> = {
   lithuania: 'LT', latvia: 'LV', estonia: 'EE', iceland: 'IS', luxembourg: 'LU', malta: 'MT', cyprus: 'CY',
 };
 
-function clean(value: string | undefined | null): string {
+export function clean(value: string | undefined | null): string {
   return (value || '').trim();
 }
 
-function normalizeText(value: string): string {
+export function normalizeText(value: string): string {
   return value
     .toLowerCase()
     .normalize('NFD')
@@ -62,7 +62,7 @@ function normalizeText(value: string): string {
 export function inferIndustry(query: Pick<LeadSearchQuery, 'niche' | 'category'>): string {
   const haystack = `${query.category} ${query.niche}`.toLowerCase();
   const rules: { pattern: RegExp; industry: string }[] = [
-    { pattern: /restaurant|cafe|café|coffee|bakery|bistro|diner|pizzeria|food|eatery|bar\b|pub\b/, industry: 'Restaurants' },
+    { pattern: /restaurant|cafe|cafÃ©|coffee|bakery|bistro|diner|pizzeria|food|eatery|bar\b|pub\b/, industry: 'Restaurants' },
     { pattern: /hotel|resort|hostel|motel|guest ?house|lodging|bed and breakfast/, industry: 'Hotels' },
     { pattern: /travel|tour|tourism|trip|vacation|airline/, industry: 'Travel agencies' },
     { pattern: /clinic|dental|dentist|medical|doctor|health|physio|chiro|hospital|therapist|wellness|spa\b|orthodont/, industry: 'Clinics' },
@@ -135,7 +135,7 @@ function placeCountryCode(place: RawPlace): string | null {
   return componentValue(place, ['country'], 'shortText');
 }
 
-function sanitizeWebsite(raw: string | undefined): string | null {
+export function sanitizeWebsite(raw: string | undefined): string | null {
   const value = clean(raw);
   if (!value) return null;
   try {
@@ -332,7 +332,7 @@ export async function searchBusinesses(
       continue;
     }
 
-    // Website filter — "not listed" is only ever the absence of a website URI in Google's listing.
+    // Website filter â€” "not listed" is only ever the absence of a website URI in Google's listing.
     if (query.website_filter === 'has_website' && !website) {
       filteredOut += 1;
       continue;
@@ -385,7 +385,8 @@ export async function searchBusinesses(
       address: clean(place.formattedAddress) || null,
       website,
       phone: clean(place.nationalPhoneNumber) || clean(place.internationalPhoneNumber) || null,
-      google_maps_url: clean(place.googleMapsUri) || null,
+      email: null,
+      map_url: clean(place.googleMapsUri) || null,
       rating: typeof place.rating === 'number' ? place.rating : null,
       rating_count: typeof place.userRatingCount === 'number' ? place.userRatingCount : null,
       country: countryValue,
@@ -440,7 +441,7 @@ function pageOf(query: LeadSearchQuery): number {
   return query.page ?? 1;
 }
 
-// ── Search history ──────────────────────────────────────────────────────────────
+// â”€â”€ Search history â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export async function listSearchHistory(repo: CrmRepository): Promise<SearchHistoryEntry[]> {
   const raw = (await repo.getSettings())[SEARCH_HISTORY_KEY];
   const parsed = safeJsonParse<unknown>(raw, []);
@@ -448,7 +449,7 @@ export async function listSearchHistory(repo: CrmRepository): Promise<SearchHist
   return parsed.filter((entry): entry is SearchHistoryEntry => Boolean(entry && typeof entry === 'object' && typeof (entry as SearchHistoryEntry).id === 'string'));
 }
 
-async function saveSearchHistory(
+export async function saveSearchHistory(
   repo: CrmRepository,
   filters: Record<string, string>,
   resultCount: number,
@@ -480,20 +481,21 @@ export async function clearSearchHistory(repo: CrmRepository, actor: string): Pr
 
 /** Convert a discovered business into the lead-create payload expected by POST /api/leads. */
 export function discoveredToLeadInput(item: DiscoveredBusiness, existingIndustries: readonly string[] = TARGET_INDUSTRIES) {
+  const source = item.map_url?.includes('openstreetmap.org') ? 'OpenStreetMap' : 'Google Places';
   return {
     business_name: item.business_name,
     contact_name: null,
-    email: null,
+    email: item.email,
     phone: item.phone,
     website: item.website,
     country: item.country,
     city: item.city,
     industry: existingIndustries.includes(item.industry) ? item.industry : 'Other',
-    source: 'Google Places',
+    source,
     place_id: item.place_id,
     priority: null,
     status: 'New' as const,
-    notes: item.address ? `Address: ${item.address}${item.google_maps_url ? `\nGoogle Maps: ${item.google_maps_url}` : ''}` : '',
+    notes: item.address ? `Address: ${item.address}${item.map_url ? `\nMap: ${item.map_url}` : ''}` : '',
     next_followup_at: null,
     opt_out: false,
     assigned_owner: null,

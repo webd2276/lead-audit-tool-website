@@ -286,26 +286,45 @@ export default function IntegrationsPage() {
           <StatusRow ok={true} label="Local JSON guard" value="Refused on hosted runtimes" hint="Local JSON storage only works in local development. Netlify deployments require DATABASE_PROVIDER=google." />
         </IntegrationCard>
 
-        {/* Google Places */}
+        {/* Lead discovery (free OpenStreetMap or Google Places) */}
         <IntegrationCard
           icon={Globe2}
           tone="blue"
-          title="Google Places API (New)"
-          description="Discover local businesses by niche, category, name and location."
-          status={data.google_places.configured ? { label: 'Configured', tone: 'emerald' } : { label: 'Not configured', tone: 'slate' }}
+          title="Lead discovery"
+          description="Discover local businesses by niche, category, name and location. Works free with OpenStreetMap (no API key) or with Google Places when a key is configured."
+          status={
+            data.lead_discovery.configured
+              ? { label: data.lead_discovery.provider === 'openstreetmap' ? 'Free · OpenStreetMap' : 'Google Places', tone: 'emerald' }
+              : { label: 'Not configured', tone: 'slate' }
+          }
         >
           <StatusRow
-            ok={data.google_places.configured}
-            label="API key"
-            value={data.google_places.configured ? 'GOOGLE_PLACES_API_KEY is set' : 'GOOGLE_PLACES_API_KEY is missing'}
-            hint={data.google_places.message}
+            ok={data.lead_discovery.configured}
+            label="Active provider"
+            value={data.lead_discovery.provider_label}
+            hint={data.lead_discovery.message}
           />
-          {!data.google_places.configured ? (
-            <div className="my-3 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
-              Enable <strong>Places API (New)</strong> in Google Cloud, create an API key restricted to that API, and add it as <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">GOOGLE_PLACES_API_KEY</code> in Netlify.
+          <StatusRow
+            ok={true}
+            label="Free option"
+            value="OpenStreetMap — no API key or billing"
+            hint="Leave GOOGLE_PLACES_API_KEY empty (or set LEAD_SEARCH_PROVIDER=osm) to use the free OpenStreetMap provider automatically. Set LEAD_SEARCH_PROVIDER=google_places to require Google Places."
+          />
+          {!data.lead_discovery.configured ? (
+            <div className="my-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+              Google Places was explicitly selected (<code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">LEAD_SEARCH_PROVIDER=google_places</code>) but <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">GOOGLE_PLACES_API_KEY</code> is missing. Add the key, or remove the provider override / set it to <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">osm</code> to use the free source.
             </div>
           ) : null}
-          <StatusRow ok={true} label="Endpoint" value="places.googleapis.com/v1/places:searchText" hint="Uses the official Text Search (New) endpoint with an explicit field mask and pageToken pagination (up to 60 results per search)." />
+          <StatusRow
+            ok={true}
+            label="Source endpoint"
+            value={data.lead_discovery.provider === 'openstreetmap' ? 'nominatim.openstreetmap.org + overpass-api.de' : 'places.googleapis.com/v1/places:searchText'}
+            hint={
+              data.lead_discovery.provider === 'openstreetmap'
+                ? 'Free OpenStreetMap geocoding and Overpass POI search. Community data — listings vary by city and may be incomplete.'
+                : 'Official Text Search (New) endpoint with an explicit field mask and pageToken pagination (up to 60 results per search).'
+            }
+          />
         </IntegrationCard>
 
         {/* PageSpeed */}

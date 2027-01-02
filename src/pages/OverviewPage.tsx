@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+﻿import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Area,
@@ -142,7 +142,7 @@ export default function OverviewPage() {
       <PageHeader
         eyebrow="Command center"
         title="Overview"
-        description="A live picture of your pipeline, audits and outreach — calculated only from records stored in your CRM."
+        description="A live picture of your pipeline, audits and outreach â€” calculated only from records stored in your CRM."
         actions={
           <>
             <Button variant="outline" onClick={() => navigate('/audits')}>
@@ -173,7 +173,7 @@ export default function OverviewPage() {
               </Badge>
               <h2 className="text-balance text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Your workspace is ready. Bring in your first prospect.</h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
-                Start by discovering local businesses with Google Places or add a lead manually. Then run a website audit to ground your
+                Start by discovering local businesses with Find Leads (free OpenStreetMap or Google Places) or add a lead manually. Then run a website audit to ground your
                 qualification and outreach in real observations.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
@@ -358,7 +358,7 @@ export default function OverviewPage() {
         <Card>
           <CardHeader>
             <CardTitle>Outreach activity</CardTitle>
-            <CardDescription>Drafts created, emails sent and replies — last 30 days.</CardDescription>
+            <CardDescription>Drafts created, emails sent and replies â€” last 30 days.</CardDescription>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -393,10 +393,10 @@ export default function OverviewPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <ConversionStat label="Lead → Qualified" value={c?.lead_to_qualified ?? 0} tone="text-indigo-600" />
-              <ConversionStat label="Contacted → Replied" value={c?.contacted_to_replied ?? 0} tone="text-sky-600" />
-              <ConversionStat label="Replied → Interested" value={c?.replied_to_interested ?? 0} tone="text-teal-600" />
-              <ConversionStat label="Lead → Won" value={c?.lead_to_won ?? 0} tone="text-emerald-600" />
+              <ConversionStat label="Lead â†’ Qualified" value={c?.lead_to_qualified ?? 0} tone="text-indigo-600" />
+              <ConversionStat label="Contacted â†’ Replied" value={c?.contacted_to_replied ?? 0} tone="text-sky-600" />
+              <ConversionStat label="Replied â†’ Interested" value={c?.replied_to_interested ?? 0} tone="text-teal-600" />
+              <ConversionStat label="Lead â†’ Won" value={c?.lead_to_won ?? 0} tone="text-emerald-600" />
             </div>
             <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3.5">
               <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
@@ -448,7 +448,7 @@ export default function OverviewPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] leading-snug text-slate-700">{activity.description}</p>
                       <p className="mt-0.5 text-[11px] text-slate-400">
-                        {formatRelative(activity.created_at)} · {activity.created_by}
+                        {formatRelative(activity.created_at)} Â· {activity.created_by}
                       </p>
                     </div>
                   </li>
@@ -468,7 +468,7 @@ export default function OverviewPage() {
               {followupsHint(overdueCount(charts, data?.metrics.total_leads ?? 0), m?.total_leads ?? 0)}
             </p>
             <div className="mt-4 flex items-center justify-between">
-              <div className="text-xs text-slate-400">Won {m?.won_clients ?? 0} · Proposals {m?.proposals_sent ?? 0}</div>
+              <div className="text-xs text-slate-400">Won {m?.won_clients ?? 0} Â· Proposals {m?.proposals_sent ?? 0}</div>
               <Button variant="subtle" size="sm" onClick={() => navigate('/followups')}>
                 Open <ArrowRight />
               </Button>
@@ -506,7 +506,7 @@ export default function OverviewPage() {
       </div>
 
       <p className="text-center text-xs text-slate-400">
-        Snapshot generated {formatDateTime(data?.generated_at)} · Status counts: {(['New', 'Qualified', 'Contacted', 'Replied', 'Interested', 'Meeting Scheduled', 'Proposal Sent', 'Won', 'Lost'] as const).map((status) => `${status} ${charts?.status_distribution.find((entry) => entry.status === status)?.count ?? 0}`).join(' · ')}
+        Snapshot generated {formatDateTime(data?.generated_at)} Â· Status counts: {(['New', 'Qualified', 'Contacted', 'Replied', 'Interested', 'Meeting Scheduled', 'Proposal Sent', 'Won', 'Lost'] as const).map((status) => `${status} ${charts?.status_distribution.find((entry) => entry.status === status)?.count ?? 0}`).join(' Â· ')}
       </p>
     </div>
   );

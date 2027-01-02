@@ -3,9 +3,9 @@ import {
   getAiConfig,
   getAppName,
   getEnvironmentName,
+  getLeadSearchConfig,
   getPortfolioUrl,
   isPageSpeedConfigured,
-  isPlacesConfigured,
 } from '../config';
 import { getEncryptionKey } from '../crypto';
 import { getDatabaseSelection } from '../repository';
@@ -20,7 +20,7 @@ export async function getIntegrationStatus(repo: CrmRepository): Promise<Integra
   const ai = getAiConfig();
   const gmail = await getGmailStatus(repo);
   const encryption = getEncryptionKey() !== null;
-  const placesConfigured = isPlacesConfigured();
+  const leadDiscovery = getLeadSearchConfig();
   const pagespeedConfigured = isPageSpeedConfigured();
   const settings = await getAppSettings(repo).catch(() => null);
 
@@ -54,12 +54,13 @@ export async function getIntegrationStatus(repo: CrmRepository): Promise<Integra
       spreadsheet_url: database.spreadsheet_url,
       missing_config: database.missing,
     },
-    google_places: {
-      configured: placesConfigured,
-      missing_config: placesConfigured ? [] : ['GOOGLE_PLACES_API_KEY'],
-      message: placesConfigured
-        ? 'Google Places API (New) key configured. Lead discovery is available.'
-        : 'Add GOOGLE_PLACES_API_KEY (with the Places API (New) enabled) to discover leads.',
+    lead_discovery: {
+      configured: leadDiscovery.configured,
+      provider: leadDiscovery.provider,
+      provider_label: leadDiscovery.label,
+      free: leadDiscovery.free,
+      missing_config: leadDiscovery.missing,
+      message: leadDiscovery.message,
     },
     pagespeed: {
       configured: pagespeedConfigured,

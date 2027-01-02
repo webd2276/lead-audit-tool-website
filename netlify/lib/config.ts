@@ -164,6 +164,73 @@ export function isPlacesConfigured(): boolean {
   return clean(process.env.GOOGLE_PLACES_API_KEY).length > 0;
 }
 
+export type LeadSearchProvider = 'google_places' | 'openstreetmap';
+export type LeadSearchMode = 'auto' | LeadSearchProvider;
+
+export interface LeadSearchConfig {
+  mode: LeadSearchMode;
+  provider: LeadSearchProvider;
+  configured: boolean;
+  label: string;
+  free: boolean;
+  missing: string[];
+  message: string;
+}
+
+export function getLeadSearchMode(): LeadSearchMode {
+  const raw = clean(process.env.LEAD_SEARCH_PROVIDER).toLowerCase();
+  if (raw === 'osm' || raw === 'openstreetmap' || raw === 'open_street_map') return 'openstreetmap';
+  if (raw === 'google' || raw === 'google_places' || raw === 'places') return 'google_places';
+  return 'auto';
+}
+
+/**
+ * Resolve the active lead-discovery source.
+ * - auto (default): Google Places when GOOGLE_PLACES_API_KEY is set, otherwise the free OpenStreetMap provider.
+ * - google_places: requires GOOGLE_PLACES_API_KEY.
+ * - openstreetmap / osm: always uses the free OpenStreetMap provider (no API key or billing).
+ */
+export function getLeadSearchConfig(): LeadSearchConfig {
+  const mode = getLeadSearchMode();
+  const hasPlacesKey = isPlacesConfigured();
+  const provider: LeadSearchProvider = mode === 'openstreetmap' || (mode === 'auto' && !hasPlacesKey) ? 'openstreetmap' : 'google_places';
+
+  if (provider === 'openstreetmap') {
+    return {
+      mode,
+      provider,
+      configured: true,
+      label: 'OpenStreetMap (free, no API key)',
+      free: true,
+      missing: [],
+      message:
+        'Free OpenStreetMap lead discovery is active (Nominatim geocoding + Overpass API). No API key or billing is required; results depend on local OpenStreetMap coverage.',
+    };
+  }
+
+  if (!hasPlacesKey) {
+    return {
+      mode,
+      provider,
+      configured: false,
+      label: 'Google Places API (New)',
+      free: false,
+      missing: ['GOOGLE_PLACES_API_KEY'],
+      message: 'LEAD_SEARCH_PROVIDER is set to google_places, but GOOGLE_PLACES_API_KEY is missing. Add the key or switch LEAD_SEARCH_PROVIDER to osm for the free provider.',
+    };
+  }
+
+  return {
+    mode,
+    provider,
+    configured: true,
+    label: 'Google Places API (New)',
+    free: false,
+    missing: [],
+    message: 'Google Places API (New) key configured. Lead discovery is available.',
+  };
+}
+
 export function isPageSpeedConfigured(): boolean {
   return clean(process.env.PAGESPEED_API_KEY).length > 0;
 }

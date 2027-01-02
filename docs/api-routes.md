@@ -112,15 +112,17 @@ Validation error details look like `{ "issues": [{ "path": "email", "message": "
 **Opportunity categories:** `REDESIGN_REQUIRED`, `NEW_WEBSITE_OPPORTUNITY`, `ECOMMERCE_OPPORTUNITY`, `PERFORMANCE_IMPROVEMENT`, `LOW_PRIORITY`.
 **Priorities:** `High`, `Medium`, `Low`.
 
-## Lead discovery (Google Places API New)
+## Lead discovery (free OpenStreetMap or Google Places API New)
+
+The active provider is chosen by `LEAD_SEARCH_PROVIDER` (`auto` default: Google Places if `GOOGLE_PLACES_API_KEY` is set, otherwise free OpenStreetMap; `osm`; `google_places`).
 
 | Method & path | Request | Response `data` |
 | --- | --- | --- |
-| `GET /api/lead-search` | Query: `niche` (≤100), `category` (≤100), `business_name` (≤120), `city` (≤100), `country` (≤100), `website_filter` (`any`/`has_website`/`no_website_listed`), `website_quality` (`any`/`needs_audit`/`weak`/`fair`/`strong`), `pageToken`, `page` (1–50), `history` (`0`/`1`) | `{ items: DiscoveredBusiness[], next_page_token, page, returned, total_available, filters_echo, duplicates_in_page, source: "google_places", notice }`. Each item: `{ place_id, business_name, category, address, website, phone, google_maps_url, rating, rating_count, country, city, industry, website_listing: "listed" \| "not_listed", existing_lead_id, existing_audit_score }`. Missing key → `503 PLACES_NOT_CONFIGURED`. At least one search criterion is required (`400 VALIDATION_ERROR`). |
+| `GET /api/lead-search` | Query: `niche` (≤100), `category` (≤100), `business_name` (≤120), `city` (≤100), `country` (≤100), `website_filter` (`any`/`has_website`/`no_website_listed`), `website_quality` (`any`/`needs_audit`/`weak`/`fair`/`strong`), `pageToken`, `page` (1–50), `history` (`0`/`1`) | `{ items: DiscoveredBusiness[], next_page_token, page, returned, total_available, filters_echo, duplicates_in_page, source: "google_places" \| "openstreetmap", notice }`. Each item: `{ place_id, business_name, category, address, website, phone, email, map_url, rating, rating_count, country, city, industry, website_listing: "listed" \| "not_listed", existing_lead_id, existing_audit_score }`. OpenStreetMap items have `place_id` like `osm:node/123`, null ratings and an OpenStreetMap `map_url`; Google items use their Places ID and a Google Maps `map_url`. `LEAD_SEARCH_PROVIDER=google_places` without a key → `503 PLACES_NOT_CONFIGURED`. At least one search criterion is required (`400 VALIDATION_ERROR`). |
 | `GET /api/lead-search/history` | — | `{ items: SearchHistoryEntry[] }` (last 20, newest first) |
 | `DELETE /api/lead-search/history` | — | `{ cleared: true }` |
 
-`website_listing: "not_listed"` means Google Places returned no website URI — the UI labels it "No website listed on Google". Results already in the CRM carry `existing_lead_id` (and `existing_audit_score`) and the UI blocks adding them again.
+`website_listing: "not_listed"` means the source (OpenStreetMap or Google Places) returned no website link — the UI labels it "No website listed" and it is not proof the business has no website. Results already in the CRM carry `existing_lead_id` (and `existing_audit_score`) and the UI blocks adding them again. Free-provider errors: `OSM_LOCATION_NOT_FOUND` (422), `OSM_RATE_LIMITED` / `OSM_UNREACHABLE` / `OSM_REQUEST_FAILED` / `OSM_QUERY_FAILED` (502).
 
 ## Website audits
 

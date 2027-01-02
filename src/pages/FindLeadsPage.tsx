@@ -67,6 +67,17 @@ const EMPTY_FORM: SearchForm = {
   website_quality: 'any',
 };
 
+function sourceLabelFor(item: DiscoveredBusiness): string {
+  return item.map_url?.includes('openstreetmap.org') ? 'OpenStreetMap' : 'Google Places';
+}
+
+function mapLinkLabel(url: string | null): string {
+  if (!url) return 'Map';
+  if (url.includes('openstreetmap.org')) return 'OpenStreetMap';
+  if (url.includes('google.')) return 'Google Maps';
+  return 'Map';
+}
+
 function searchParams(form: SearchForm, pageToken = '', page = 1): string {
   return buildQuery({
     niche: form.niche.trim(),
@@ -124,7 +135,7 @@ export default function FindLeadsPage() {
     setTokenExpired(false);
   }, [resultKey]);
 
-  // If the Google page token expired, offer to restart from page 1.
+  // If the search page token expired, offer to restart from page 1.
   React.useEffect(() => {
     if (searchQuery.error instanceof ApiError && /token|expired/i.test(searchQuery.error.message) && pageNumber > 1) {
       setTokenExpired(true);
@@ -214,17 +225,17 @@ export default function FindLeadsPage() {
             body: {
               business_name: item.business_name,
               contact_name: null,
-              email: null,
+              email: item.email,
               phone: item.phone,
               website: item.website,
               country: item.country,
               city: item.city,
               industry: (TARGET_INDUSTRIES as readonly string[]).includes(item.industry) ? item.industry : 'Other',
-              source: 'Google Places',
+              source: sourceLabelFor(item),
               place_id: item.place_id,
               priority: null,
               status: 'New',
-              notes: item.address ? `Address: ${item.address}${item.google_maps_url ? `\nGoogle Maps: ${item.google_maps_url}` : ''}` : '',
+              notes: item.address ? `Address: ${item.address}${item.map_url ? `\nMap: ${item.map_url}` : ''}` : '',
               next_followup_at: null,
               opt_out: false,
               assigned_owner: null,
@@ -266,7 +277,7 @@ export default function FindLeadsPage() {
 
   function exportCsv() {
     if (items.length === 0) return;
-    const headers = ['Business Name', 'Category', 'Industry', 'Address', 'City', 'Country', 'Phone', 'Website', 'Website Status', 'Google Maps URL', 'Rating', 'Rating Count', 'Existing Lead', 'Audit Score'];
+    const headers = ['Business Name', 'Category', 'Industry', 'Address', 'City', 'Country', 'Phone', 'Email', 'Website', 'Website Status', 'Map URL', 'Rating', 'Rating Count', 'Existing Lead', 'Audit Score'];
     const rows = items.map((item) => [
       item.business_name,
       item.category ?? '',
@@ -275,9 +286,10 @@ export default function FindLeadsPage() {
       item.city ?? '',
       item.country ?? '',
       item.phone ?? '',
+      item.email ?? '',
       item.website ?? '',
       item.website_listing === 'listed' ? 'Website listed' : 'No website listed',
-      item.google_maps_url ?? '',
+      item.map_url ?? '',
       item.rating ?? '',
       item.rating_count ?? '',
       item.existing_lead_id ? 'Yes' : 'No',
@@ -298,7 +310,7 @@ export default function FindLeadsPage() {
       <PageHeader
         eyebrow="Lead discovery"
         title="Find Leads"
-        description="Discover local businesses through Google Places API (New), filter by website presence, and add qualified prospects to your CRM."
+        description="Discover local businesses, filter by website presence, and add qualified prospects to your CRM. Uses Google Places when configured, or the free OpenStreetMap source with no API key."
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
@@ -308,7 +320,7 @@ export default function FindLeadsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><Search className="h-3.5 w-3.5" /></span>
-                Search Google Places
+                Search businesses
               </CardTitle>
               <CardDescription>Combine a niche or category with a location. Results are filtered to your city, country and website criteria.</CardDescription>
             </CardHeader>
@@ -321,7 +333,7 @@ export default function FindLeadsPage() {
                       {NICHE_SUGGESTIONS.map((value) => <option key={value} value={value} />)}
                     </datalist>
                   </Field>
-                  <Field label="Business category" htmlFor="category" hint="Optional category label from Google Maps (e.g. Dentist).">
+                  <Field label="Business category" htmlFor="category" hint="Optional category label (e.g. Dentist).">
                     <Input id="category" placeholder="e.g. Dentist" value={form.category} onChange={(event) => update('category', event.target.value)} maxLength={100} />
                   </Field>
                   <Field label="Business name" htmlFor="business_name" hint="Optional — search for a specific business by name.">
@@ -341,7 +353,7 @@ export default function FindLeadsPage() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Website status" htmlFor="website_filter" hint="“No website listed” only means Google has no website link on file.">
+                  <Field label="Website status" htmlFor="website_filter" hint="“No website listed” only means the source listing has no website link.">
                     <Select id="website_filter" value={form.website_filter} onChange={(event) => update('website_filter', event.target.value as SearchForm['website_filter'])}>
                       <option value="any">Any website status</option>
                       <option value="has_website">Website listed</option>
@@ -362,7 +374,7 @@ export default function FindLeadsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-indigo-50/50 px-4 py-3">
                   <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-600">
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                    A search returns up to 60 results across three pages of 20. Duplicate businesses already in your CRM are flagged automatically.
+                    Free OpenStreetMap search returns up to 300 results (Google Places up to 60) across pages of 20. Duplicate businesses already in your CRM are flagged automatically.
                   </p>
                   <Button type="submit" variant="gradient" loading={searchQuery.isFetching && hasSearched} className="shrink-0">
                     <Search /> Search businesses
@@ -380,7 +392,7 @@ export default function FindLeadsPage() {
                   <CardTitle>Search results</CardTitle>
                   <CardDescription>
                     {searchQuery.data
-                      ? `${searchQuery.data.returned} result${searchQuery.data.returned === 1 ? '' : 's'} returned${searchQuery.data.next_page_token ? ' — more available' : ''} · Page ${pageNumber}`
+                      ? `${searchQuery.data.returned} result${searchQuery.data.returned === 1 ? '' : 's'} returned${searchQuery.data.next_page_token ? ' — more available' : ''} · Page ${pageNumber} · ${searchQuery.data.source === 'openstreetmap' ? 'OpenStreetMap (free)' : 'Google Places'}`
                       : 'Running your search…'}
                   </CardDescription>
                 </div>
@@ -408,7 +420,7 @@ export default function FindLeadsPage() {
                   <div className="px-5 pb-5 sm:px-6">
                     {tokenExpired ? (
                       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
-                        <p className="text-sm font-medium text-amber-900">Google’s page token expired before this page was loaded.</p>
+                        <p className="text-sm font-medium text-amber-900">The search page expired before this page was loaded.</p>
                         <p className="mt-1 text-xs text-amber-700">Page tokens are short-lived. Restart from the first page to keep browsing.</p>
                         <Button variant="outline" size="sm" className="mt-3" onClick={previousPage}>Back to page 1</Button>
                       </div>
@@ -480,9 +492,12 @@ export default function FindLeadsPage() {
                                         <Globe2 className="h-3 w-3 shrink-0" /><span className="truncate">{item.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><ExternalLink className="h-3 w-3 shrink-0" />
                                       </a>
                                     ) : null}
-                                    {item.google_maps_url ? (
-                                      <a href={item.google_maps_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
-                                        Google Maps <ExternalLink className="h-3 w-3" />
+                                    {item.email ? (
+                                      <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600">{item.email}</span>
+                                    ) : null}
+                                    {item.map_url ? (
+                                      <a href={item.map_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
+                                        {mapLinkLabel(item.map_url)} <ExternalLink className="h-3 w-3" />
                                       </a>
                                     ) : null}
                                     {item.existing_audit_score !== null ? (
@@ -588,7 +603,7 @@ export default function FindLeadsPage() {
           <Card className="border-amber-200/70 bg-amber-50/50 p-5 shadow-none">
             <div className="flex items-center gap-2 text-sm font-semibold text-amber-900"><Info className="h-4 w-4" /> About website status</div>
             <p className="mt-2 text-xs leading-relaxed text-amber-800/90">
-              Google Places only tells us whether a website link is present on a business listing. <strong>“No website listed”</strong> is not proof the business has no website — it simply means none appears on Google Maps. Always verify before making claims.
+              Lead sources only tell us whether a website link is present on a business listing. <strong>“No website listed”</strong> is not proof the business has no website — it simply means none appears in the source listing (Google Maps or OpenStreetMap). Always verify before making claims.
             </p>
           </Card>
 

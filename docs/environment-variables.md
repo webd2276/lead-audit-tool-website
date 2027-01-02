@@ -66,11 +66,18 @@ The connected account's email address is read from Gmail's `users/me/profile` en
 
 ---
 
-## Lead discovery — Google Places API (New)
+## Lead discovery — free OpenStreetMap or Google Places API (New)
 
 | Variable | Required | Default | Purpose / notes |
 | --- | --- | --- | --- |
-| `GOOGLE_PLACES_API_KEY` | To use Find Leads | — | API key for **Places API (New)** enabled for `places.googleapis.com/v1/places:searchText`. If missing, Find Leads shows a configuration hint and `/api/lead-search` returns `503 PLACES_NOT_CONFIGURED`. Restrict the key to Places API (New) in Google Cloud. |
+| `LEAD_SEARCH_PROVIDER` | No | `auto` | `auto` = use Google Places when `GOOGLE_PLACES_API_KEY` is set, otherwise the **free OpenStreetMap provider** (no API key, no billing). `osm` / `openstreetmap` = always use the free OpenStreetMap provider. `google_places` = require Google Places; returns `503 PLACES_NOT_CONFIGURED` when the key is missing. Invalid values fall back to `auto`. |
+| `GOOGLE_PLACES_API_KEY` | No (only for Google Places) | — | API key for **Places API (New)** enabled for `places.googleapis.com/v1/places:searchText`. Leave empty to use the free OpenStreetMap provider. Restrict the key to Places API (New) in Google Cloud. |
+| `OSM_NOMINATIM_URL` | No | `https://nominatim.openstreetmap.org/search` | Optional override for the Nominatim geocoding endpoint used by the free OpenStreetMap provider. A public instance with the standard Nominatim API is fine for this low-volume click-driven use. |
+| `OSM_OVERPASS_URL` | No | `https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter` | Optional comma-separated list of Overpass API endpoints. The app tries each in order when one is unavailable or rate-limited. |
+
+**Free lead discovery (default):** with no `GOOGLE_PLACES_API_KEY` and `LEAD_SEARCH_PROVIDER=auto` (or `osm`), Find Leads uses OpenStreetMap — Nominatim geocodes the city/country and Overpass searches business POIs (shops, offices, clinics, restaurants, hotels, crafts, etc.). No API key, credit card or billing account is required. Requests are sent server-side with an identifying `User-Agent` and are cached in memory for 10 minutes. Public OSM services are shared community infrastructure with fair-use expectations: this app is designed for interactive, low-volume searches (rate limit 30 searches/min per admin). Results depend on local OSM coverage: there are no ratings, fewer listings in some cities, and `"No website listed"` only means no website tag appears in OpenStreetMap. See [free-lead-discovery-osm.md](free-lead-discovery-osm.md).
+
+Google Places remains available as an optional upgrade when a key is present (`auto`) or forced with `LEAD_SEARCH_PROVIDER=google_places`.
 
 ---
 
@@ -124,5 +131,5 @@ If AI is disabled, misconfigured, times out (20 s) or returns invalid output, th
 | `TOKEN_ENCRYPTION_KEY` | Generate a new 32-byte key, redeploy. Stored Gmail token becomes unreadable; reconnect Gmail in Integrations (consider **Revoke** first if the old key was leaked — Google's revocation endpoint does not need the key). |
 | Google OAuth client secret | Reset in Google Cloud Console, update `GOOGLE_CLIENT_SECRET`, redeploy. Existing refresh tokens keep working unless the client is deleted. |
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Disable/delete the key in Google Cloud, create a new key, update the variable, redeploy, and re-share the spreadsheet with the service account if it was recreated. |
-| `GOOGLE_PLACES_API_KEY` / `PAGESPEED_API_KEY` / `AI_API_KEY` | Regenerate at the provider, update env, redeploy, restrict usage/billing as appropriate. |
+| `GOOGLE_PLACES_API_KEY` / `PAGESPEED_API_KEY` / `AI_API_KEY` | Regenerate at the provider, update env, redeploy, restrict usage/billing as appropriate. (The free OpenStreetMap provider uses no keys.) |
 | Gmail refresh token (stored in Sheets `Settings`) | Use **Integrations → Revoke Gmail** (calls Google's revocation endpoint and deletes the stored record) and reconnect. |
