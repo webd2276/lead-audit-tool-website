@@ -1,4 +1,4 @@
-﻿import * as React from 'react';
+import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, Radar, GaugeCircle } from 'lucide-react';
 import { apiFetch, errorMessage } from '@/lib/api';
@@ -100,7 +100,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="relative text-xs text-slate-500">Â© {new Date().getFullYear()} DigitalWave. Internal tool â€” authorized access only.</p>
+        <p className="relative text-xs text-slate-500">© {new Date().getFullYear()} DigitalWave. Internal tool — authorized access only.</p>
       </div>
 
       {/* Form panel */}
@@ -181,7 +181,7 @@ export default function LoginPage() {
             ) : null}
 
             <Button type="submit" variant="gradient" size="lg" className="mt-2 w-full" loading={submitting} disabled={!adminConfigured}>
-              {submitting ? 'Signing inâ€¦' : 'Sign in to workspace'}
+              {submitting ? 'Signing in…' : 'Sign in to workspace'}
             </Button>
           </form>
 

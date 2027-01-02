@@ -1,4 +1,4 @@
-﻿import { TARGET_INDUSTRIES } from '../../../shared/constants';
+import { TARGET_INDUSTRIES } from '../../../shared/constants';
 import type { LeadSearchQuery } from '../../../shared/schemas';
 import type { Audit, DiscoveredBusiness, Lead, LeadSearchResult, SearchHistoryEntry } from '../../../shared/types';
 import { badGateway, configError, unprocessable } from '../errors';
@@ -28,14 +28,14 @@ const PLACES_FIELD_MASK = [
   'nextPageToken',
 ].join(',');
 
-// Common country names â†’ ISO 3166-1 alpha-2 for the Places regionCode hint.
+// Common country names → ISO 3166-1 alpha-2 for the Places regionCode hint.
 const COUNTRY_CODES: Record<string, string> = {
   'united states': 'US', 'united states of america': 'US', usa: 'US', us: 'US', america: 'US',
   canada: 'CA', 'united kingdom': 'GB', uk: 'GB', 'great britain': 'GB', england: 'GB', scotland: 'GB', wales: 'GB',
   australia: 'AU', 'new zealand': 'NZ', ireland: 'IE', germany: 'DE', france: 'FR', spain: 'ES', portugal: 'PT',
   italy: 'IT', netherlands: 'NL', belgium: 'BE', switzerland: 'CH', austria: 'AT', sweden: 'SE', norway: 'NO',
   denmark: 'DK', finland: 'FI', poland: 'PL', 'czech republic': 'CZ', czechia: 'CZ', greece: 'GR', turkey: 'TR',
-  'tÃ¼rkiye': 'TR', 'united arab emirates': 'AE', uae: 'AE', 'saudi arabia': 'SA', qatar: 'QA', kuwait: 'KW',
+  'türkiye': 'TR', 'united arab emirates': 'AE', uae: 'AE', 'saudi arabia': 'SA', qatar: 'QA', kuwait: 'KW',
   bahrain: 'BH', oman: 'OM', israel: 'IL', egypt: 'EG', 'south africa': 'ZA', nigeria: 'NG', kenya: 'KE',
   morocco: 'MA', india: 'IN', pakistan: 'PK', bangladesh: 'BD', 'sri lanka': 'LK', nepal: 'NP',
   singapore: 'SG', malaysia: 'MY', indonesia: 'ID', thailand: 'TH', vietnam: 'VN', 'viet nam': 'VN',
@@ -62,7 +62,7 @@ export function normalizeText(value: string): string {
 export function inferIndustry(query: Pick<LeadSearchQuery, 'niche' | 'category'>): string {
   const haystack = `${query.category} ${query.niche}`.toLowerCase();
   const rules: { pattern: RegExp; industry: string }[] = [
-    { pattern: /restaurant|cafe|cafÃ©|coffee|bakery|bistro|diner|pizzeria|food|eatery|bar\b|pub\b/, industry: 'Restaurants' },
+    { pattern: /restaurant|cafe|café|coffee|bakery|bistro|diner|pizzeria|food|eatery|bar\b|pub\b/, industry: 'Restaurants' },
     { pattern: /hotel|resort|hostel|motel|guest ?house|lodging|bed and breakfast/, industry: 'Hotels' },
     { pattern: /travel|tour|tourism|trip|vacation|airline/, industry: 'Travel agencies' },
     { pattern: /clinic|dental|dentist|medical|doctor|health|physio|chiro|hospital|therapist|wellness|spa\b|orthodont/, industry: 'Clinics' },
@@ -332,7 +332,7 @@ export async function searchBusinesses(
       continue;
     }
 
-    // Website filter â€” "not listed" is only ever the absence of a website URI in Google's listing.
+    // Website filter — "not listed" is only ever the absence of a website URI in Google's listing.
     if (query.website_filter === 'has_website' && !website) {
       filteredOut += 1;
       continue;
@@ -441,7 +441,7 @@ function pageOf(query: LeadSearchQuery): number {
   return query.page ?? 1;
 }
 
-// â”€â”€ Search history â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Search history ──────────────────────────────────────────────────────────────
 export async function listSearchHistory(repo: CrmRepository): Promise<SearchHistoryEntry[]> {
   const raw = (await repo.getSettings())[SEARCH_HISTORY_KEY];
   const parsed = safeJsonParse<unknown>(raw, []);
